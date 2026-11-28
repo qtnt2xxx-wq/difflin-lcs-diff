@@ -1,67 +1,94 @@
-# difflin
+# Difflin — Free Text / JSON / Code Diff Checker (runs 100% in your browser)
 
-[![npm](https://img.shields.io/npm/v/difflin.svg)](https://www.npmjs.com/package/difflin)
+**Live demo:** https://qtnt2xxx-wq.github.io/difflin-web/
 
-Zero-dependency **line-level text diff** for Node.js and the browser.
-Classic LCS (longest common subsequence) dynamic programming, ~90 lines of
-plain JavaScript, no build step, no runtime dependencies.
+Difflin is a tiny, dependency-free text comparison tool. Paste two versions of
+anything — prose, source code, config or JSON — and get an instant line diff and
+word diff, with a unified-patch export you can drop into a PR review or a bug
+report.
 
-* **Common** — `require("difflin")` or `import diffLines from "difflin"`
-* **Browser safe** — UMD wrapper exposes `window.DevKitDiff`
-* **Testable** — core logic is pure, runs under `node --test`
+Everything runs **locally in the browser**. Nothing is uploaded to a server, there
+is no signup, no rate limit and no telemetry, which makes it safe for private
+snippets, contracts, logs and credentials-adjacent configs.
 
-## Install
+## Features
+
+| Feature | Notes |
+| --- | --- |
+| Line diff | LCS dynamic programming, O(n·m) time / O(n·m) memory |
+| Word-level diff | Inline highlighting inside changed lines |
+| Unified patch export | `@@ -a,b +c,d @@` hunks, copy to clipboard |
+| JSON aware | Auto-detects JSON and pretty-prints before comparing |
+| Stats bar | added / removed / unchanged counters |
+| Zero dependencies | No framework, no build step, no CDN required |
+| Offline | Works from `file://` — just open `index.html` |
+
+## Run it
 
 ```bash
-npm install difflin
+git clone https://github.com/qtnt2xxx-wq/difflin-web.git
+cd difflin-web
+# any static server, or simply open the file:
+python3 -m http.server 8080
+# open http://localhost:8080
 ```
 
-Or drop `diff.js` into your project — it has no dependencies at all.
+No install, no `npm install`, no bundler.
 
-## Usage
+## Use the diff engine as a library
+
+`diff.js` is a standalone ESM/CJS-compatible module (UMD-style global `Difflin`):
 
 ```js
-const { diffLines, stats, toHtml, toText } = require("difflin");
+const { diffLines, diffWords, toUnifiedPatch } = require('./diff.js');
 
-const ops = diffLines("a\nb\nc", "a\nx\nc");
-// [ {t:"same",s:"a"}, {t:"del",s:"b"}, {t:"add",s:"x"}, {t:"same",s:"c"} ]
+const a = 'hello\nworld\n';
+const b = 'hello\nthere\nworld\n';
 
-stats(ops);            // { added: 1, removed: 1, same: 2 }
-toText(ops);           // "  a\n- b\n+ x\n  c"      (git-like plain text)
-toHtml(ops, { escape: true }); // <div class="dk-diff">…</div> ready for innerHTML
+console.log(diffLines(a, b));
+// [ {type:'equal', value:'hello'},
+//   {type:'insert', value:'there'},
+//   {type:'equal', value:'world'} ]
+
+console.log(toUnifiedPatch(diffLines(a, b), 3)); // ready to paste into a PR
 ```
 
-### Browser
+### API
 
-```html
-<script src="diff.js"></script>
-<script>
-  const ops = DevKitDiff.diffLines(before, after);
-  document.getElementById("out").innerHTML = DevKitDiff.toHtml(ops, { escape: true });
-</script>
-```
+- `diffLines(oldText, newText) -> Array<{type, value}>` — `type` is `equal`, `insert` or `delete`.
+- `diffWords(oldText, newText) -> Array<{type, value}>` — token-level diff on a single line.
+- `toUnifiedPatch(changes, context = 3) -> string` — unified diff hunks.
 
-## API
-
-| Function | Signature | Notes |
-|---|---|---|
-| `diffLines(a, b)` | `(string, string) -> Op[]` | `Op = {t: "same"|"add"|"del", s: string}`. `null`/`undefined` input is treated as `""`. |
-| `stats(ops)` | `(Op[]) -> {added, removed, same}` | |
-| `toText(ops)` | `(Op[]) -> string` | Lines prefixed with two spaces / `- ` / `+ `. |
-| `toHtml(ops, opts)` | `(Op[], {escape?: boolean}) -> string` | Set `escape: true` when feeding `innerHTML`. Always escapes line content; the option only controls whether the `+`/`-` markers become `<span>` badges. |
-
-## Complexity
-
-`O(n * m)` time and space on the number of lines. Perfect for config files,
-code review snippets, changelogs and documents up to a few thousand lines.
-For very large inputs prefer a Myers/Patience implementation.
-
-## Development
+## Tests
 
 ```bash
-node --test tests    # 7 unit tests, no dependencies needed
+node --test tests
 ```
+
+7 assertions cover identical input, pure insert, pure delete, mixed edits,
+word diff and unified patch header formatting.
+
+## How the engine works
+
+1. Both inputs are normalised (`\r\n` → `\n`, trailing newline trimmed).
+2. An LCS table is built with rolling rows, then backtracked to produce edit
+   operations. This is the same approach `diff(1)` uses before heuristics.
+3. Adjacent operations of the same type are coalesced, so you get readable hunks
+   instead of one entry per character.
+4. For word diffs, each changed line pair is split on word boundaries and the
+   LCS is recomputed on tokens.
+
+Complexity is quadratic, which is fine for the realistic use case (files up to a
+few thousand lines). For giant files, pre-split the input into chunks.
+
+## Support the project
+
+Difflin is free and stays free. If it saved you time on a review or a debugging
+session, you can tip:
+
+- PayPal: https://paypal.me/buidangvinhquang
+- Crypto (Base / EVM): `0x356d8dAE7Cb1A48869f7b3921C65373fA5B87404`
 
 ## License
 
-MIT
+MIT — do whatever you want, attribution appreciated.
