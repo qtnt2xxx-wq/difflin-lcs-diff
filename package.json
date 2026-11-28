@@ -1,0 +1,36 @@
+{
+  "name": "difflin",
+  "version": "1.0.0",
+  "description": "Zero-dependency line-level text diff (LCS) for Node.js and the browser. CommonJS + UMD, ships with node:test unit tests.",
+  "main": "diff.js",
+  "types": "diff.d.ts",
+  "files": [
+    "diff.js",
+    "diff.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test tests"
+  },
+  "keywords": [
+    "diff",
+    "lcs",
+    "line-diff",
+    "text-diff",
+    "universal-diff",
+    "zero-dependency",
+    "browser",
+    "umd",
+    "commonjs"
+  ],
+  "author": "Alibaba-Free / DevKit",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qtnt2xxx-wq/difflin.git"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
