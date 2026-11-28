@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Difflin — Free Text &amp; JSON Diff Checker (100% in your browser)</title>
+<meta name="description" content="Difflin: free, private line &amp; word diff checker for text, code and JSON. Nothing is uploaded — all comparison runs locally in your browser. No signup, no limits.">
+<meta property="og:title" content="Difflin — Free Text &amp; JSON Diff Checker">
+<meta property="og:description" content="Compare text, code or JSON instantly in your browser. 100% private: no uploads, no tracking.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="hero">
+  <h1>⚖️ Difflin</h1>
+  <p class="tagline">Free text &amp; JSON diff checker — <strong>100% in your browser</strong>. No uploads, no signup, no limits.</p>
+</header>
+
+<main>
+  <div class="toolbar">
+    <label class="toggle"><input type="checkbox" id="wordMode"> Word-level diff</label>
+    <label class="toggle"><input type="checkbox" id="jsonMode"> JSON mode (pretty-print both sides)</label>
+    <button id="swapBtn" class="btn ghost" title="Swap panels">⇄ Swap</button>
+    <button id="sampleBtn" class="btn ghost">Load sample</button>
+    <button id="clearBtn" class="btn ghost">Clear</button>
+  </div>
+
+  <div class="panes">
+    <section class="pane">
+      <h2>Original (A)</h2>
+      <textarea id="textA" spellcheck="false" placeholder="Paste original text, code or JSON here…"></textarea>
+    </section>
+    <section class="pane">
+      <h2>Changed (B)</h2>
+      <textarea id="textB" spellcheck="false" placeholder="Paste changed text, code or JSON here…"></textarea>
+    </section>
+  </div>
+
+  <div class="stats" id="stats" aria-live="polite"></div>
+  <pre class="result" id="result"><span class="hint">Diff output appears here as you type. Removed lines/words are <span class="del">red</span>, added ones <span class="add">green</span>.</span></pre>
+
+  <div class="actions">
+    <button id="copyBtn" class="btn">📋 Copy diff</button>
+    <a class="btn ghost" href="https://github.com/qtnt2xxx-wq/difflin-lcs-diff" target="_blank" rel="noopener">⬇ CLI &amp; npm version on GitHub</a>
+  </div>
+
+  <article class="faq">
+    <h2>Why Difflin?</h2>
+    <ul>
+      <li><strong>Private by design:</strong> the comparison uses a classic LCS (longest common subsequence) algorithm executed entirely in your browser. Your text never leaves your device — safe for contracts, keys and proprietary code.</li>
+      <li><strong>Two granularities:</strong> toggle between line diff (great for code) and word diff (great for prose/contracts).</li>
+      <li><strong>JSON-aware:</strong> enable JSON mode to pretty-print both documents before comparing, so formatting noise doesn't hide real changes.</li>
+      <li><strong>Free &amp; open source:</strong> the same engine ships as a zero-dependency Node CLI on GitHub (MIT license).</li>
+    </ul>
+    <h2>Typical uses</h2>
+    <ul>
+      <li>Review config/environment file changes between releases.</li>
+      <li>Compare contract drafts to spot edited clauses.</li>
+      <li>Diff two API JSON responses during debugging.</li>
+    </ul>
+  </article>
+</main>
+
+<footer>
+  <p>Difflin — built by <a href="https://github.com/qtnt2xxx-wq" target="_blank" rel="noopener">Alibaba-Free</a> · zero dependencies · <a href="https://github.com/qtnt2xxx-wq/difflin-lcs-diff" target="_blank" rel="noopener">MIT licensed</a></p>
+</footer>
+
+<script src="diff.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
